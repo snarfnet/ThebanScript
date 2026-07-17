@@ -29,20 +29,22 @@ jobs:
 
     - name: Find Simulators
       run: |
-        IPHONE_ID=$(xcrun simctl list devices available | grep "iPhone 16 Pro Max" | head -1 | grep -oE '[A-F0-9-]{36}')
-        if [ -z "$IPHONE_ID" ]; then
-          IPHONE_ID=$(xcrun simctl list devices available | grep "iPhone" | grep "Pro Max" | head -1 | grep -oE '[A-F0-9-]{36}')
-        fi
-        IPAD_ID=$(xcrun simctl list devices available | grep "iPad Pro" | grep "13" | head -1 | grep -oE '[A-F0-9-]{36}')
-        if [ -z "$IPAD_ID" ]; then
-          IPAD_ID=$(xcrun simctl list devices available | grep "iPad Pro" | grep "12.9" | head -1 | grep -oE '[A-F0-9-]{36}')
-        fi
-        if [ -z "$IPAD_ID" ]; then
-          IPAD_ID=$(xcrun simctl list devices available | grep "iPad" | head -1 | grep -oE '[A-F0-9-]{36}')
-        fi
+        set +e
+        DEVICES=$(xcrun simctl list devices available)
+        echo "$DEVICES"
+        pick() { echo "$DEVICES" | grep -E "$1" | head -1 | grep -oE '[0-9A-F-]{36}'; }
+        IPHONE_ID=$(pick "iPhone .*Pro Max")
+        [ -z "$IPHONE_ID" ] && IPHONE_ID=$(pick "iPhone .*Pro")
+        [ -z "$IPHONE_ID" ] && IPHONE_ID=$(pick "iPhone")
+        IPAD_ID=$(pick "iPad Pro.*(13|12.9)")
+        [ -z "$IPAD_ID" ] && IPAD_ID=$(pick "iPad Pro")
+        [ -z "$IPAD_ID" ] && IPAD_ID=$(pick "iPad")
         echo "IPHONE_ID=$IPHONE_ID" >> $GITHUB_ENV
         echo "IPAD_ID=$IPAD_ID" >> $GITHUB_ENV
         echo "iPhone: $IPHONE_ID / iPad: $IPAD_ID"
+        if [ -z "$IPHONE_ID" ] || [ -z "$IPAD_ID" ]; then
+          echo "Missing a simulator"; exit 1
+        fi
 
     - name: Build for iPhone Simulator
       run: |
