@@ -1,10 +1,23 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var showPortal = true
+    @State private var showPortal: Bool
     @State private var portalOpacity = 1.0
     @State private var portalScale = 1.0
-    @State private var selectedTab = 0
+    @State private var selectedTab: Int
+
+    init(screenshotIndex: Int = 0) {
+        // Screenshot mode: skip the portal and open a chosen tab for App Store shots.
+        let tab: Int
+        switch screenshotIndex {
+        case 1: tab = 2   // Encoder
+        case 2: tab = 1   // Alphabet
+        case 3: tab = 3   // Charms
+        default: tab = 0  // Home
+        }
+        _selectedTab = State(initialValue: tab)
+        _showPortal = State(initialValue: screenshotIndex == 0)
+    }
 
     var body: some View {
         ZStack {
@@ -175,4 +188,4 @@ struct PentacleShape: Shape {
     }
 }
 
-#Preview { ContentView() }
+#Preview { ContentView(screenshotIndex: 0) }

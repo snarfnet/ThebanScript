@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct EncoderView: View {
-    @State private var inputText = ""
+    @State private var inputText: String = CommandLine.arguments.contains(where: { $0.hasPrefix("SCREENSHOT_MODE") }) ? "blessed be" : ""
     @State private var glyphSize: CGFloat = 44
     @State private var shareImage: ShareableImage?
 
