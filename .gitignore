@@ -1,0 +1,11 @@
+.DS_Store
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+ThebanScript.xcodeproj/
+.omc/
+.tmp_theban/
+tools/ref/
+tools/preview.png
+__pycache__/
